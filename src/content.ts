@@ -6,8 +6,6 @@ export const person = {
   email: 'shyamprasad9985@gmail.com',
   linkedin: 'https://www.linkedin.com/in/syam-vara-prasad-kundrapu-775576306/',
   github: 'https://github.com/Shyam9985',
-  // The PDF sits in public/. Set this to '' to hide every resume button.
-  resume: '/Syam-Vara-Prasad-Kundrapu-Resume.pdf',
 }
 
 export const hero = {
@@ -61,20 +59,20 @@ export type Screen = { beat: string; title: string; meta?: string; intro?: strin
 
 /* the cards under Experience */
 export const cards = [
-  { beat: 'lps', title: 'Land pooling', text: 'Land administration' },
+  { beat: 'lps', title: 'Land pooling', text: 'Consent to plot allotment' },
   { beat: 'parishkaram', title: 'Parishkaram', text: 'Grievance analytics' },
   { beat: 'registry', title: 'Grievance registry', text: 'Case management' },
-  { beat: 'temples', title: 'Temple works', text: 'Programme monitoring' },
+  { beat: 'temples', title: 'Srivani Temples', text: 'Programme monitoring' },
   { beat: 'investors', title: 'Investors portal', text: 'Database migration' },
-  { beat: 'networks', title: 'APSFL and SGSS', text: 'Telecom and reporting' },
+  { beat: 'sgss', title: 'SGSS', text: 'Super GST, Super Savings' },
 ] as const
 export const own = {
   title: 'Independent projects',
-  text: 'Conceived, designed and developed independently, from architecture to deployment.',
+  text: 'Products I plan, build and deploy outside my professional role, with the support of AI tools.',
   cards: [
-    { beat: 'yaap', title: 'YaapZone', text: 'Encrypted messaging for Android' },
     { beat: 'milk', title: 'MilkNest', text: 'Smart dairy farm management' },
-    { beat: 'kala', title: 'Kala Noir', text: 'Immersive studio website' },
+    { beat: 'yaap', title: 'YaapZone', text: 'Encrypted messaging for Android' },
+    { beat: 'kala', title: 'Kala Noir', text: 'Website for a tattoo studio' },
   ],
 } as const
 
@@ -82,23 +80,23 @@ export const work: Screen[] = [
   {
     beat: 'lps',
     title: 'Land pooling platform',
-    meta: 'APCRDA, Amaravati. May 2025 to present. Collaborative team project.',
-    intro: 'An end-to-end platform governing each land parcel from consent and survey through plot allotment and ten years of annuity payments.',
+    meta: 'APCRDA, Government of Andhra Pradesh. May 2025 to present. Core project.',
+    intro: 'APCRDA’s platform for the complete land pooling lifecycle in Amaravati, with my contributions spanning almost all of its modules.',
     points: [
-      { title: 'Authentication and access control', text: 'Every API route enforces identity verification and role-based authorisation before a request is processed.' },
-      { title: 'Unified application gateway', text: 'Consolidated five land applications behind a single port while preserving process-level isolation for each.' },
-      { title: 'Report optimisation', text: 'Restructured a report that repeatedly evaluated eligibility across some 440,000 annual records, so that eligibility is now resolved once and reused.' },
+      { title: 'End-to-end workflow', text: 'Developed the workflow that takes each application from farmer consent through survey and agreement to plot allotment and handover.' },
+      { title: 'Plot options', text: 'Implemented the screens where farmers choose residential and commercial plots within their entitlement, individually or jointly, with Aadhaar validation.' },
+      { title: 'MIS reports', text: 'Delivered management reports on consent, land extent, plot entitlement and annuity, optimised for datasets of some 440,000 annual records.' },
     ],
     stack: 'React, TypeScript, Node.js, Express, SQL Server',
-    links: [{ label: 'lps.apcrda.org', href: 'https://lps.apcrda.org' }],
+    links: [{ label: 'lands.apcrda.org', href: 'https://lands.apcrda.org' }],
   },
   {
     beat: 'lps-ledger',
-    title: 'Land pooling: payments and data integrity',
+    title: 'Land pooling: annuity and land integrity',
     points: [
-      { title: 'Annuity engine', text: 'Principal author of the calculation engine, which applies complex rules for agreement dates, land types, cut-off dates and resale, validated by approximately 550 test cases.' },
-      { title: 'Automated bank integration', text: 'Automated the secure exchange of payment files and bank responses over SFTP, reducing status updates from half a day to 30 minutes.' },
-      { title: 'Tamper detection', text: 'Implemented a SHA-256 hash chain linking every version of a land record, with integrity checks every five minutes and comprehensive verification each night.' },
+      { title: 'Annuity module', text: 'Implemented the ten-year annuity module and its calculation engine, applying rules for agreement dates, land types, cut-off dates and resale, validated by approximately 550 test cases.' },
+      { title: 'Automated payments', text: 'Automated the secure exchange of payment files and bank responses over SFTP, reducing status updates from half a day to 30 minutes.' },
+      { title: 'Land tampering detection', text: 'Implemented a SHA-256 hash chain linking every version of a land record, with integrity checks every five minutes and comprehensive verification each night.' },
     ],
   },
   {
@@ -127,20 +125,22 @@ export const work: Screen[] = [
   },
   {
     beat: 'temples',
-    title: 'Temple works platform',
-    meta: 'State endowments department. 2026. Collaborative team project.',
+    title: 'TTD Srivani Temples',
+    meta: 'Endowments Department, Government of Andhra Pradesh. 2026. Collaborative team project.',
+    intro: 'A statewide programme to build 5,000 temples, from citizens’ proposals to sanction and construction.',
     points: [
       { title: 'Programme dashboard', text: 'Presents funding, workflow progress and detailed breakdowns through interconnected filters and exportable lists.' },
+      { title: 'Citizen portal', text: 'Redesigned the public home page, where citizens propose a temple and track its progress.' },
       { title: 'Verified data onboarding', text: 'Imported 1,788 sanctioned temple records through repeatable scripts, reconciled against the source file.' },
       { title: 'Jurisdiction-based reporting', text: 'Restricts each officer’s reports to the districts within their authority.' },
-      { title: 'Optimised initialisation', text: 'Streamlined platform metadata loading into five set-based queries.' },
     ],
     stack: 'React, TypeScript, Node.js, PostgreSQL',
+    links: [{ label: 'ttdsrivanitemples.com', href: 'https://ttdsrivanitemples.com/portal/' }],
   },
   {
     beat: 'investors',
     title: 'Investors portal',
-    meta: '2024. Subsequently placed on hold by the client.',
+    meta: '2025. Subsequently placed on hold by the client.',
     points: [
       { title: 'Database migration', text: 'Migrated application queries from MySQL to SQL Server, resolving dialect incompatibilities and validating the accuracy of results.' },
       { title: 'Application modules', text: 'Developed React modules backed by REST APIs, with JWT authentication, input validation and centralised error handling.' },
@@ -148,14 +148,16 @@ export const work: Screen[] = [
     stack: 'React, Node.js, Express, MySQL, SQL Server',
   },
   {
-    beat: 'networks',
-    title: 'APSFL and SGSS',
-    meta: 'Telecommunications and public-service platforms.',
+    beat: 'sgss',
+    title: 'SGSS: Super GST, Super Savings',
+    meta: '2025. 45-day live campaign.',
+    intro: 'A fast-paced campaign platform supporting events conducted week by week, enhanced continuously while in live use.',
     points: [
-      { title: 'APSFL', text: 'Enhanced workflows, conducted testing and converted queries to PostgreSQL across business support, middleware and set-top box systems.' },
-      { title: 'SGSS, 2025', text: 'Delivered dashboards, MIS reports and data remediation in close collaboration with an external team.' },
+      { title: 'Campaign dashboard', text: 'Developed the dashboard used to monitor campaign activity as each week’s events took place.' },
+      { title: 'Rapid live delivery', text: 'Received new requirements while the platform was in live use, then developed and released them to production during the campaign.' },
+      { title: 'Reports and technical support', text: 'Delivered MIS reports and data corrections, and provided technical support throughout the campaign.' },
     ],
-    stack: 'React, Node.js, PostgreSQL',
+    stack: 'React, Node.js, SQL',
   },
 ]
 
@@ -163,7 +165,7 @@ export const yaap: Screen[] = [
   {
     beat: 'yaap',
     title: 'YaapZone',
-    meta: 'Independent product. Android application, server and database developed single-handedly.',
+    meta: 'Personal project. Android messaging application, built entirely with AI tools.',
     points: [
       { title: 'On-device encryption', text: 'Messages are encrypted before leaving the device, so the server holds no key to read them. Built on published X25519 and XChaCha20-Poly1305 libraries; not independently audited.' },
       { title: 'Reliable message delivery', text: 'Each message, its receipts and the conversation preview are committed in a single transaction, and retries return the original rather than creating duplicates.' },
@@ -186,11 +188,13 @@ export const products: Product[] = [
   {
     beat: 'milk',
     title: 'MilkNest',
-    meta: 'Independent product. Smart dairy farm management across multiple branches.',
+    meta: 'My principal independent product. 2026.',
+    intro: 'A dairy management platform for farms with multiple branches, comprising an API, an administration application and a public website.',
     image: '/milknest.webp', width: 1200, height: 575,
     points: [
-      { title: 'Built-in domain safeguards', text: 'Business rules automatically exclude cattle under treatment, or in their dry period before calving, from milking records.' },
-      { title: 'Complete product ecosystem', text: 'Comprises an API, administration application and public website, covering cattle, milk production, health and breeding.' },
+      { title: 'Complete herd management', text: 'Unites cattle records, milk production, health and breeding, with dashboards for yield, quality and herd composition.' },
+      { title: 'Built-in safeguards', text: 'Excludes cattle under treatment or in their dry period from milking, and raises alerts for withdrawal periods and approaching calvings.' },
+      { title: 'Configurable access', text: 'Roles, permissions and menus are managed within the application, and each user sees only the farms and branches within their assigned area.' },
     ],
     stack: 'React, Node.js, Express, MySQL, Redis',
     links: [{ label: 'Visit the site', href: 'https://milk-nest.netlify.app' }, { label: 'Admin app', href: 'https://milknest-admin.netlify.app' }],
@@ -198,10 +202,10 @@ export const products: Product[] = [
   {
     beat: 'kala',
     title: 'Kala Noir',
-    meta: 'Digital presence for a tattoo studio in Rajamahendravaram.',
+    meta: 'Website for a friend’s tattoo studio in Rajamahendravaram.',
     image: '/kala-noir.webp', width: 1200, height: 633,
     points: [
-      { title: 'Live platform', text: 'Showcases the studio’s portfolio and artists, with integrated appointment booking.' },
+      { title: 'From development to launch', text: 'Developed the website, registered its domain and managed the deployment. It presents the studio’s portfolio and artists, with appointment booking.' },
       { title: 'Upcoming release', text: 'Shown here: an immersive redesign featuring 3D scenes, tested across 32 screen sizes.' },
     ],
     stack: 'React, Tailwind CSS, Three.js, GSAP',

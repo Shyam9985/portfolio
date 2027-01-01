@@ -40,9 +40,6 @@
 .button-solid:hover { background: var(--color-ink); border-color: var(--color-ink); }
 .button-line { border-color: var(--color-soft); }
 .button-line:hover { border-color: var(--color-accent); color: var(--color-accent); }
-header .button { padding: 0.4rem 1.1rem; border-color: var(--color-accent); color: var(--color-accent); }
-header .button:hover { background: var(--color-accent); color: var(--color-paper); }
-.max-wide-hide { display: none; }
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1.75rem; }
 .cards-wide { grid-template-columns: 1fr; }
 .card { display: block; height: 100%; border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-panel); padding: 1rem; line-height: 1.35; transition: border-color 150ms; }
@@ -82,7 +79,6 @@ header .button:hover { background: var(--color-accent); color: var(--color-paper
   /* experience and products: heading above, the world between, cards below */
   ul.cards { pointer-events: auto; grid-template-columns: repeat(6, 1fr); gap: 1vw; margin: 0 6vw 2rem; }
   ul.cards-wide { grid-template-columns: repeat(3, 1fr); }
-  .max-wide-hide { display: inline-flex; }
 
   /* projects: the scene above, its text in columns along the bottom */
   .work, .own { justify-content: flex-end; }

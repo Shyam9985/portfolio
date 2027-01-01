@@ -1,10 +1,12 @@
 import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { BoxGeometry, Color, Group, InstancedMesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, SphereGeometry, TorusGeometry, type Mesh } from 'three'
+import { BoxGeometry, Color, Group, InstancedMesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, TorusGeometry, type Mesh } from 'three'
 import { journey } from '../journey/journey'
+import Campaign from './Campaign'
 import { PLACE, type Place } from './plan'
 import Spot from './Spot'
-import { around, box, C, clamp01, drum, hash, lerp, matte, merge, paint, smooth } from './shared'
+import Temple from './Temple'
+import { around, box, C, clamp01, drum, hash, lerp, matte, merge, paint } from './shared'
 
 const Station = ({ place, size = [29, 22], dz = 0, children }: { place: Place; size?: [number, number]; dz?: number; children: ReactNode }) => (
   <Spot place={place}>
@@ -19,15 +21,20 @@ const Solid = ({ make }: { make: () => ReturnType<typeof merge> }) => {
 const lambert = () => new MeshLambertMaterial()
 const unit = new BoxGeometry(1, 1, 1)
 
-/* A request passes the checks, reaches one port, one of five apps, then the database. */
+/* One step of the workflow: an application passes through each gate. */
 const gate = (x: number, c: string) => [box(c, 0.6, 5, 0.6, x, 0, -2.6), box(c, 0.6, 5, 0.6, x, 0, 2.6), box(c, 0.6, 0.6, 5.8, x, 5, 0)]
-const APPS = [-5.2, -2.6, 0, 2.6, 5.2]
+/* Consent, survey and agreement on the left, then the returned plots; the reports stand behind. */
+const PLOTS = [3.2, 6.6, 10].flatMap((x, c) => [-4.8, 0, 4.8].map((z, r) => ({ x, z, mine: c === 1 && r === 1, tall: c === 2 })))
 const lpsShape = () => merge([
   ...gate(-10.5, C.steel), ...gate(-6.5, C.graphite), ...gate(-2.5, C.blue),
-  box(C.card, 14, 0.08, 1.6, -6, 0, 0),
-  box(C.graphite, 0.7, 3.2, 12.6, 1, 0, 0), box(C.white, 0.74, 1.2, 1.6, 1, 0.1, 0),
-  ...APPS.flatMap((z, i) => [box(i === 2 ? C.blue : C.mist, 2.8, 3.4, 1.9, 4.6, 0, z), box(i === 2 ? C.white : C.slate, 0.1, 0.25, 1.1, 6.05, 2.5, z), box(C.steel, 3, 0.12, 0.16, 7.4, 0.1, z * 0.75)]),
-  ...drum(C.mist, C.blue, 2.5, 11, 0, 0),
+  box(C.card, 16, 0.08, 1.6, -5, 0, 0),
+  ...PLOTS.flatMap(({ x, z, mine, tall }) => [
+    box(mine ? C.blue : C.card, 2.9, 0.3, 4.2, x, 0, z),
+    ...(mine ? [] : [box(tall ? C.sky : C.mist, 1.5, tall ? 2.6 : 1.1, 2, x, 0.3, z - 0.6), box(C.slate, 1.7, 0.18, 2.2, x, tall ? 2.9 : 1.4, z - 0.6)]),
+  ]),
+  box(C.graphite, 13, 6.6, 0.5, 4, 0.5, -9.6), box(C.panel, 12.2, 5.8, 0.1, 4, 0.9, -9.32), box(C.blue, 2.6, 0.35, 0.06, -0.4, 5.9, -9.25),
+  ...[1.6, 2.6, 2, 3.4, 2.8].map((h, i) => box(i === 3 ? C.blue : C.sky, 0.7, h, 0.1, -1.2 + i * 1.15, 1.5, -9.22)),
+  ...[0, 1, 2, 3].flatMap((i) => [box(C.white, 1.4, 0.24, 0.06, 6.2, 4.6 - i * 0.9, -9.22), box(C.steel, 2, 0.24, 0.06, 8.4, 4.6 - i * 0.9, -9.22)]),
 ])
 const BLOCKS = 6, WRONG = 3
 function Lps() {
@@ -42,7 +49,7 @@ function Lps() {
   useFrame(() => {
     for (let i = 0; i < 5; i++) {
       const t = (journey.now * 1.4 + i / 5) % 1
-      o.position.set(lerp(-13.5, 8.2, t), 0.6, t > 0.68 ? 0 : 0)
+      o.position.set(lerp(-13.5, 6.6, t), 0.6, 0)
       o.scale.setScalar(Math.min(1, t * 8, (1 - t) * 8))
       o.updateMatrix()
       requests.current!.setMatrixAt(i, o.matrix)
@@ -127,38 +134,6 @@ function Registry() {
   )
 }
 
-/* One block for each of the 1,788 temples on the sanctioned list. They turn blue as the list is checked. */
-const TEMPLES = 1788, ACROSS = 50
-function Temples() {
-  const ref = useRef<InstancedMesh>(null)
-  const shown = useRef(-1)
-  const made = useMemo(() => ({ m: lambert(), o: new Object3D(), c: new Color(), from: new Color(C.graphite), to: [new Color(C.sky), new Color('#3f68d0'), new Color('#86a9ff'), new Color(C.blue)] }), [])
-  const paintAll = (p: number) => {
-    const { o, c } = made
-    for (let i = 0; i < TEMPLES; i++) {
-      const x = i % ACROSS, z = Math.floor(i / ACROSS)
-      const t = smooth(clamp01(p * 1.5 - (x / ACROSS) * 0.45 - hash(i) * 0.05))
-      const hill = 0.5 + 0.5 * Math.sin(x * 0.21 + 1) * Math.cos(z * 0.24 + 0.4)
-      const h = 0.35 + hill * 2.7 + hash(i + 0.5) * 0.7 + Math.sin(Math.PI * t) * 0.9
-      o.position.set((x - (ACROSS - 1) / 2) * 0.52, h / 2, (z - 17.5) * 0.52)
-      o.scale.set(0.4, h, 0.4)
-      o.updateMatrix()
-      ref.current!.setMatrixAt(i, o.matrix)
-      ref.current!.setColorAt(i, c.copy(made.from).lerp(made.to[hash(i + 0.7) > 0.94 ? 3 : Math.floor(hash(i + 0.7) * 3.19)], t))
-    }
-    ref.current!.instanceMatrix.needsUpdate = true
-    ref.current!.instanceColor!.needsUpdate = true
-  }
-  useLayoutEffect(() => { paintAll(0) }, [])   // eslint-disable-line react-hooks/exhaustive-deps
-  useFrame(() => {
-    const p = around(journey.now, 'temples', -0.8, -0.05)
-    if (p === shown.current) return
-    shown.current = p
-    paintAll(p)
-  })
-  return <Station place="temples"><instancedMesh ref={ref} args={[unit, made.m, TEMPLES]} frustumCulled={false} castShadow receiveShadow /></Station>
-}
-
 /* Queries and rows cross from one database to the other, through a check. */
 const dbShape = () => merge([
   ...drum(C.steel, C.slate, 3.3, -8.5, 0, 0, 2.3), ...drum(C.white, C.blue, 3.3, 8.5, 0, 0, 2.3),
@@ -187,23 +162,9 @@ function Investors() {
   return <Station place="investors"><Solid make={dbShape} /><instancedMesh ref={ref} args={[card, made.m, ROWS]} frustumCulled={false} castShadow /></Station>
 }
 
-/* Business support, middleware and set-top box, with the network mast behind; report sheets for SGSS. */
-const networkShape = () => merge([
-  box(C.mist, 6, 3.8, 4.4, -9.5, 0, 3), ...[0, 1, 2].map((i) => box(i ? C.steel : C.blue, 4.2, 0.35, 0.1, -9.5, 2.9 - i * 0.8, 5.23)),
-  box(C.blue, 5, 3.8, 4.4, -1.5, 0, 3), ...[0, 1, 2].map((i) => box(C.white, 1, 1, 0.1, -3 + i * 1.5, 1.4, 5.23)),
-  box(C.graphite, 7, 1.5, 4.4, 7, 0, 3), box(C.sky, 1.4, 0.3, 0.1, 9, 0.6, 5.23), box(C.steel, 2.6, 0.2, 0.1, 5.6, 0.65, 5.23),
-  box(C.steel, 3, 0.25, 0.25, -5.3, 1.2, 3), box(C.steel, 3, 0.25, 0.25, 2.4, 0.7, 3),
-  ...[[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, z]) => box(C.slate, 0.24, 13.4, 0.24).rotateZ(x * 0.06).rotateX(-z * 0.06).translate(1 + x, 0, -5 + z)),
-  ...[0, 1, 2, 3, 4, 5].map((i) => box(C.slate, 2.5 - i * 0.28, 0.16, 2.5 - i * 0.28, 1, 1.5 + i * 2.1, -5)),
-  ...[[8.5, 1.2], [11, 0.9]].map(([y, r]) => paint(new SphereGeometry(r, 20, 8, 0, 7, 0, 1.05).translate(0, -r * 0.3, 0).rotateX(Math.PI / 2).translate(1, y, -3.9), C.white)),
-  box(C.blue, 0.16, 2, 0.16, 1, 13, -5),
-  ...[0, 1, 2].flatMap((i) => [box(C.mist, 3.4, 4.6, 0.14, 7.6 + i * 1.5, 0, -6.5 + i * 1.5), ...[0, 1, 2, 3].map((k) => box(k ? C.steel : C.blue, k ? 2.4 : 1.6, 0.2, 0.06, 7.6 + i * 1.5 - (k ? 0 : 0.4), 3.7 - k * 0.8, -6.4 + i * 1.5))]),
-])
-const Networks = () => <Station place="networks"><Solid make={networkShape} /></Station>
-
 /* ---- the route on the floor: blue up to where the visitor is ---- */
-const PATH: Place[] = ['stack', 'lps', 'parishkaram', 'registry', 'temples', 'investors', 'networks', 'yaap', 'milk', 'kala']
-const STEPS = [0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 3, 4, 5, 6, 6, 7, 7, 8, 9, 9]   // the leg reached at each beat
+const PATH: Place[] = ['stack', 'lps', 'parishkaram', 'registry', 'temples', 'investors', 'sgss', 'milk', 'yaap', 'kala']
+const STEPS = [0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 3, 4, 5, 6, 6, 7, 8, 8, 9, 9]   // the leg reached at each beat
 function Route() {
   const legs = useRef<(Mesh | null)[]>([])
   const made = useMemo(() => ({ off: new MeshBasicMaterial({ color: '#2a3a66' }), on: new MeshBasicMaterial({ color: C.blue }) }), [])
@@ -230,5 +191,5 @@ function Route() {
 }
 
 export default function Work() {
-  return <><Route /><Lps /><Parishkaram /><Registry /><Temples /><Investors /><Networks /></>
+  return <><Route /><Lps /><Parishkaram /><Registry /><Station place="temples" size={[30, 23]}><Temple /></Station><Investors /><Station place="sgss" size={[30, 22]}><Campaign /></Station></>
 }

@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
-import { ArrowRight, ChartNoAxesCombined, DatabaseZap, Download, Landmark, Mail, MapPinned, MessageCircle, RadioTower, TicketCheck } from 'lucide-react'
+import { ArrowRight, CalendarDays, ChartNoAxesCombined, DatabaseZap, Landmark, Mail, MapPinned, MessageCircle, TicketCheck } from 'lucide-react'
 import { about, cards, contact, hero, job, layers, own, person, products, work, yaap, type Screen } from './content'
 import { STOPS, type Beat } from './journey/beats'
 import { flyTo, journey, read, startJourney, useActiveStop } from './journey/journey'
@@ -36,6 +36,7 @@ const Heading = ({ children, big }: { children: ReactNode; big?: boolean }) =>
 const Out = ({ href, children }: { href: string; children: ReactNode }) => <a href={href} target="_blank" rel="noreferrer" className="link py-1">{children}</a>
 
 /* A moment of the journey: its text, level with the scene that goes with it. look decides where the text lies on wide screens. */
+const [milk, kala] = products
 type Look = 'hero' | 'top' | 'center' | 'deck' | 'work' | 'own'
 function Moment({ beat, look, children }: { beat: Beat; look: Look; children: ReactNode }) {
   return <section id={beat} data-beat={beat} className={`moment ${look}`}><div className="text">{children}</div></section>
@@ -66,7 +67,7 @@ function Case({ item, look }: { item: Screen; look: 'work' | 'own' }) {
 const Mark = () => <svg viewBox="5 4 22 24" aria-hidden="true" className="h-8 w-8 fill-accent"><path d="M25 6H13a6 6 0 0 0-6 6c0 2.600 1.700 4 4 4h9l3-5H13l1-1h8zM7 26h12a6 6 0 0 0 6-6c0-2.600-1.700-4-4-4h-9l-3 5h10l-1 1h-8z" /></svg>
 
 /* Cards that fly to a project */
-const ICONS = { lps: MapPinned, parishkaram: ChartNoAxesCombined, registry: TicketCheck, temples: Landmark, investors: DatabaseZap, networks: RadioTower }
+const ICONS = { lps: MapPinned, parishkaram: ChartNoAxesCombined, registry: TicketCheck, temples: Landmark, investors: DatabaseZap, sgss: CalendarDays }
 
 function Header() {
   const [open, setOpen] = useState(false)
@@ -89,10 +90,7 @@ function Header() {
             <a key={s.beat} {...visitLink(s.beat)} aria-current={i === main ? 'true' : undefined} className={`border-b-2 py-1 hover:text-ink ${i === main ? 'border-accent text-ink' : 'border-transparent text-soft'}`}>{s.label}</a>
           ))}
         </nav>
-        <div className="flex items-center gap-3">
-          {person.resume && <a href={person.resume} download className="button button-line max-wide-hide">Download Resume <Download size="1.1em" aria-hidden="true" /></a>}
-          <button type="button" aria-expanded={open} aria-controls="stops" onClick={() => setOpen(!open)} className="rounded-full bg-ink px-4 py-1.5 font-semibold text-paper wide:hidden">{open ? 'Close' : 'Menu'}</button>
-        </div>
+        <button type="button" aria-expanded={open} aria-controls="stops" onClick={() => setOpen(!open)} className="rounded-full bg-ink px-4 py-1.5 font-semibold text-paper wide:hidden">{open ? 'Close' : 'Menu'}</button>
       </div>
       {open && (
         <nav id="stops" aria-label="Sections" className="max-h-[80svh] overflow-y-auto border-t border-line px-5 py-3 wide:hidden">
@@ -102,7 +100,6 @@ function Header() {
               return <li key={s.beat}><a href={link.href} aria-current={i === active ? 'true' : undefined} onClick={(e) => { setOpen(false); link.onClick(e) }} className={`block py-1.5 ${s.sub ? 'pl-5 text-soft' : ''} ${i === active ? 'font-semibold text-accent' : ''}`}>{s.label}</a></li>
             })}
           </ul>
-          {person.resume && <a href={person.resume} download className="button button-line mt-3 mb-1">Download Resume <Download size="1.1em" aria-hidden="true" /></a>}
         </nav>
       )}
     </header>
@@ -223,7 +220,7 @@ export default function App() {
             })}
           </ul>
         </Moment>
-        {[...yaap, ...products].map((w) => <Case key={w.beat} item={w} look="own" />)}
+        {[milk, ...yaap, kala].map((w) => <Case key={w.beat} item={w} look="own" />)}
 
         <Moment beat="contact" look="center">
           <Heading big>Open to new <span className="whitespace-nowrap">full-stack</span> opportunities</Heading>
@@ -231,7 +228,6 @@ export default function App() {
           <p className="mt-3 flex flex-wrap gap-x-7 gap-y-2 wide:justify-center">
             <Out href={person.linkedin}>LinkedIn</Out>
             <Out href={person.github}>GitHub</Out>
-            {person.resume && <a href={person.resume} download className="link py-1">Resume</a>}
           </p>
           <p className="mt-4 text-soft">{contact.education}</p>
         </Moment>

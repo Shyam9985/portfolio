@@ -5,8 +5,8 @@
  */
 export const BEATS = [
   'home', 'about', 'ui', 'api', 'data', 'ops',
-  'experience', 'lps', 'lps-ledger', 'parishkaram', 'registry', 'temples', 'investors', 'networks',
-  'products', 'yaap', 'yaap-open', 'milk', 'kala',
+  'experience', 'lps', 'lps-ledger', 'parishkaram', 'registry', 'temples', 'investors', 'sgss',
+  'products', 'milk', 'yaap', 'yaap-open', 'kala',
   'contact',
 ] as const
 
@@ -25,9 +25,9 @@ export const STOPS: { beat: Beat; label: string; sub?: boolean }[] = [
   { beat: 'lps', label: 'Land pooling', sub: true },
   { beat: 'parishkaram', label: 'Parishkaram', sub: true },
   { beat: 'registry', label: 'Grievance registry', sub: true },
-  { beat: 'temples', label: 'Temple works', sub: true },
+  { beat: 'temples', label: 'Srivani Temples', sub: true },
   { beat: 'investors', label: 'Investors portal', sub: true },
-  { beat: 'networks', label: 'APSFL and SGSS', sub: true },
+  { beat: 'sgss', label: 'SGSS', sub: true },
   { beat: 'products', label: 'Projects' },
   { beat: 'contact', label: 'Contact' },
 ]
