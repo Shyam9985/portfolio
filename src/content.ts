@@ -45,7 +45,7 @@ export const layers: Layer[] = [
     id: 'ops',
     title: 'Security, quality and delivery',
     text: 'Secure authentication, granular role- and record-level authorisation, and automated testing across business logic, APIs and the browser, with dedicated support through deployment and go-live.',
-    tools: 'JWT, role-based access, Vitest, Playwright, Git',
+    tools: 'JWT, role-based access, Playwright, Git',
   },
 ]
 
