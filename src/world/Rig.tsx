@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { AdditiveBlending, Color, DirectionalLight, Fog, Mesh, MeshBasicMaterial, PerspectiveCamera, Vector3 } from 'three'
-import { isWide, journey, onWake } from '../journey/journey'
+import { isSide, isWide, journey, onWake, OPEN } from '../journey/journey'
 import { placeNotes } from './notes'
 import { poseInFlight, poseOn, type Pose } from './route'
 import { C, glowMap, lerp, rad } from './shared'
@@ -25,13 +25,13 @@ export default function Rig({ onReady }: { onReady: () => void }) {
   const v = useMemo(() => ({ dir: new Vector3(), aim: new Vector3(), sun: new Vector3() }), [])
   const pointer = useRef({ x: 0, y: 0, tx: 0, ty: 0 })
   const speed = useRef({ slow: 0, frames: 0, moving: false, step: 0 })
-  const wide = useRef(isWide())
+  const layout = useRef({ wide: isWide(), side: isSide() })
 
   useEffect(() => {
     scene.fog = new Fog(C.paper, 80, 215)
     scene.background = new Color(C.paper)
     const stop = onWake(() => invalidate())
-    const resize = () => { wide.current = isWide(); invalidate() }
+    const resize = () => { layout.current = { wide: isWide(), side: isSide() }; invalidate() }
     const move = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse' || journey.calm) return
       pointer.current.tx = (e.clientX / window.innerWidth) * 2 - 1
@@ -83,8 +83,9 @@ export default function Rig({ onReady }: { onReady: () => void }) {
     camera.position.copy(v.aim).addScaledVector(v.dir, c.dist)
     camera.lookAt(v.aim)
     const { width: w, height: h } = state.size
-    if (wide.current) camera.setViewOffset(w, h, -c.slide * w, -c.shift * h, w, h)
-    else camera.setViewOffset(w, h, 0, 0, w, h)
+    if (layout.current.wide) camera.setViewOffset(w, h, -c.slide * w, -c.shift * h, w, h)
+    else if (layout.current.side) camera.setViewOffset(w, h, -0.25 * w, -0.06 * h, w, h)
+    else camera.setViewOffset(w, h * OPEN, 0, 0, w, h)      // framed for the open part at the top; the floor runs on below it
     camera.updateMatrixWorld()
 
     // 3. the light follows, so shadows stay sharp wherever the camera is

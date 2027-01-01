@@ -11,6 +11,7 @@ export const journey = {
   active: 0,        // nearest beat, for the text and navigation
   calm: false,      // reduced motion: jump instead of gliding
   low: [] as number[],   // share of the height that text along the bottom covers, for each beat
+  top: 0,           // share of the height that the header covers
   flight: null as null | { to: number; t: number },   // a navigation click: straight there, over the town
 }
 
@@ -27,12 +28,17 @@ function show() {
   sections.forEach((el, k) => el.toggleAttribute('data-on', k === i))
 }
 
-/* The same rule as the "wide" variant in index.css: text beside the scene. Otherwise the scene sits on top. */
-export const WIDE = '(min-width: 64rem), ((min-width: 40rem) and (min-aspect-ratio: 7/5))'
+/* The same rule as the "wide" variant in index.css: the text is pinned. Otherwise it scrolls over the scene. */
+export const WIDE = '(min-width: 64rem) and (min-height: 32.01rem), (min-width: 40rem) and (min-aspect-ratio: 7/5) and (min-height: 32.01rem)'
 export const isWide = () => window.matchMedia(WIDE).matches
-export const SCENE_SHARE = 0.46      // height of the scene on phones, as --scene in index.css
+/* A phone held sideways: the text runs down the left, the models stand on the right. Same rule in index.css. */
+const SIDE = '(max-height: 32rem) and (min-aspect-ratio: 7/5)'
+export const isSide = () => window.matchMedia(SIDE).matches
+export const OPEN = 0.46      // share of an upright phone kept open for the model above each text, as --open in index.css
 
-let centers: number[] = []
+/* The scroll positions between which the world rests at each beat. Pinned text has a single point; text that
+   scrolls over the scene holds its model until the last lines are up, and then the camera moves on. */
+let holds: [number, number][] = []
 let blocks: { top: number; height: number; textTop: number; textHeight: number }[] = []
 const listeners = new Set<() => void>()
 let wake: () => void = () => {}
@@ -42,7 +48,6 @@ export const onWake = (fn: () => void) => { wake = fn; return () => { wake = () 
 export const wakeWorld = () => wake()
 
 const viewHeight = () => window.innerHeight
-const readingLine = () => viewHeight() * (isWide() ? 0.5 : (1 + SCENE_SHARE) / 2)
 
 export function measure() {
   const y = window.scrollY
@@ -56,23 +61,30 @@ export function measure() {
     const text = el!.firstElementChild!.getBoundingClientRect()
     return { top: r.top + y, height: r.height, textTop: text.top + y, textHeight: text.height }
   })
+  journey.top = 64 / viewHeight()
   journey.low = blocks.map((b, i) => (pinned && sections[i].matches('.work, .own') ? b.textHeight / viewHeight() : 0))
-  centers = blocks.map((b) => b.top + b.height / 2)
+  const vh = viewHeight()
+  const max = document.documentElement.scrollHeight - vh
+  holds = blocks.map((b, i) => {
+    const place = placeOf(i)
+    if (pinned) return [place, place]
+    return [Math.min(place, b.textTop - vh * 0.62), Math.max(place, b.textTop + b.textHeight - vh * 0.8)]
+  })
   // the very top and the very bottom of the page always reach the first and last beat
-  const line = readingLine()
-  const end = document.documentElement.scrollHeight - viewHeight() + line
-  centers[0] = Math.max(centers[0], line)
-  centers[LAST] = Math.min(centers[LAST], end - 1)
+  holds[0][0] = Math.min(holds[0][0], 0)
+  holds[LAST][0] = Math.min(holds[LAST][0], max - 1)
   read()
 }
 
+/* Whether a text that scrolls over the scene covers this point of the window. */
+export const underText = (x: number, y: number) => !pinned && (isSide() ? x < window.innerWidth * 0.54 : blocks.some((b) => y > b.textTop - window.scrollY && y < b.textTop + b.textHeight - window.scrollY + 24))
+
 export function read() {
-  if (!centers.length) return
-  const line = window.scrollY + readingLine()
+  if (!holds.length) return
+  const y = window.scrollY
   let i = 0
-  while (i < LAST && line >= centers[i + 1]) i++
-  const next = Math.min(i + 1, LAST)
-  const f = next === i ? 0 : Math.min(1, Math.max(0, (line - centers[i]) / (centers[next] - centers[i])))
+  while (i < LAST && y >= holds[i + 1][0]) i++
+  const f = i === LAST ? 0 : Math.min(1, Math.max(0, (y - holds[i][1]) / (holds[i + 1][0] - holds[i][1])))
   journey.goal = i + f
   const active = Math.round(journey.goal)
   if (active !== journey.active) {
@@ -81,6 +93,26 @@ export function read() {
   }
   show()
   wake()
+}
+
+/* Another window size is another layout: go back to the same place in the story, not the same pixel. */
+let size = { width: 0, height: 0 }
+const pageSize = () => ({ width: window.innerWidth, height: document.documentElement.scrollHeight })
+function onResize() {
+  const { goal, active } = journey
+  const was = size
+  const pinnedBefore = pinned
+  measure()
+  size = pageSize()
+  // a phone's address bar sliding away changes neither of these
+  if (journey.flight || (was.width === size.width && was.height === size.height)) return
+  let to = placeOf(active)
+  if (pinned && pinnedBefore && goal > 0) {
+    const i = Math.min(LAST - 1, Math.floor(goal))
+    to = holds[i][1] + (holds[i + 1][0] - holds[i][1]) * (goal - i)
+  }
+  window.scrollTo({ top: to, behavior: 'instant' })
+  read()
 }
 
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l) } }
@@ -102,15 +134,16 @@ export function startJourney() {
     requestAnimationFrame(() => { queued = false; read() })
   }
   measure()
-  const ro = new ResizeObserver(() => measure())
+  size = pageSize()
+  const ro = new ResizeObserver(() => { measure(); size = pageSize() })
   ro.observe(document.body)
   window.addEventListener('scroll', onScroll, { passive: true })
-  window.addEventListener('resize', measure)
+  window.addEventListener('resize', onResize)
   return () => {
     ro.disconnect()
     document.removeEventListener('focusin', onFocus)
     window.removeEventListener('scroll', onScroll)
-    window.removeEventListener('resize', measure)
+    window.removeEventListener('resize', onResize)
     cancelFlight()
   }
 }
@@ -125,17 +158,21 @@ export function cancelFlight() {
   interrupts.forEach((e) => window.removeEventListener(e, cancelFlight))
 }
 
+/* Where the page stands for a beat: pinned text in the middle of its stretch, other text just below its model. */
+function placeOf(i: number) {
+  if (i === 0) return 0
+  const vh = viewHeight()
+  const b = blocks[i]
+  const y = pinned ? b.top + b.height / 2 - vh / 2 : b.textTop - (isSide() ? 64 : vh * OPEN)
+  return Math.min(document.documentElement.scrollHeight - vh, Math.max(0, y))
+}
+
 /* Fly to a beat. The page scrolls there on its own clock, and any wheel, touch or key press takes over. */
 export function flyTo(beat: Beat, focus?: HTMLElement | null) {
   const i = at(beat)
   if (!blocks[i]) return
   cancelFlight()
-  const wide = isWide()
-  const max = document.documentElement.scrollHeight - viewHeight()
-  const centred = centers[i] - readingLine()
-  // never cut off the top of a tall block
-  const top = blocks[i].textTop - (wide ? 84 : viewHeight() * SCENE_SHARE + 28)
-  const target = i === 0 ? 0 : Math.min(max, Math.max(0, !pinned && blocks[i].textHeight > viewHeight() * (wide ? 1.02 : 0.92 - SCENE_SHARE) ? top : centred))
+  const target = placeOf(i)
   const land = () => focus?.focus({ preventScroll: true })
   const from = window.scrollY
   if (journey.calm || Math.abs(target - from) < 4) {

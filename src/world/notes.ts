@@ -1,5 +1,5 @@
 import { Camera, Vector3 } from 'three'
-import { journey } from '../journey/journey'
+import { journey, underText } from '../journey/journey'
 import { noteOn, NOTES, PLACE } from './plan'
 import { noteElements } from './noteElements'
 
@@ -24,7 +24,7 @@ export function placeNotes(camera: Camera, w: number, h: number) {
       const half = el.offsetWidth / 2 + 6
       const hit = () => taken.some(([x0, x1, y0, y1]) => px - half < x1 && px + half > x0 && py - tall < y1 && py > y0)
       for (let k = 0; k < 3 && hit(); k++) py -= tall
-      on = v.z < 1 && px > half && px < w - half + 4 && py > 84 && py < h - 8 && !hit()
+      on = v.z < 1 && px > half && px < w - half + 4 && py > 84 && py < h - 8 && !underText(px - half, py) && !hit()
       if (on) taken.push([px - half, px + half, py - tall, py])
       if (on) el.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px) translate(-50%, -100%)`
     }

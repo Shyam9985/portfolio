@@ -39,9 +39,9 @@ const fit = (i: number) => {
   const low = journey.low[i]
   const p = Object.assign(fitted[i], list[i])
   if (low) {
-    const open = Math.max(0.3, 1 - low - 0.05)
-    p.shift = Math.max(-0.27, 0.03 - low / 2)
-    p.dist *= Math.min(1.3, Math.max(1, 0.62 / open))
+    const open = Math.max(0.24, 1 - low - Math.max(0, journey.top - 0.05))
+    p.shift = Math.max(-0.38, journey.top / 2 - 0.016 - low / 2)
+    p.dist *= Math.min(2.4, Math.max(1, 0.65 / open))
   }
   return p
 }

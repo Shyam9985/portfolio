@@ -1,7 +1,7 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { ArrowRight, CalendarDays, ChartNoAxesCombined, DatabaseZap, Landmark, Mail, MapPinned, MessageCircle, TicketCheck } from 'lucide-react'
 import { about, cards, contact, hero, job, layers, own, person, products, work, yaap, type Screen } from './content'
-import { STOPS, type Beat } from './journey/beats'
+import { BEATS, STOPS, type Beat } from './journey/beats'
 import { flyTo, journey, read, startJourney, useActiveStop } from './journey/journey'
 import { logos } from './logos'
 import { noteElements } from './world/noteElements'
@@ -132,11 +132,11 @@ export default function App() {
   useEffect(() => {
     journey.calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const stop = startJourney()
-    const asked = STOPS.find((s) => s.beat === window.location.hash.slice(1))
+    const asked = BEATS.find((b) => b === window.location.hash.slice(1))
     if (asked) {
       const calm = journey.calm
       journey.calm = true
-      flyTo(asked.beat)
+      flyTo(asked)
       journey.calm = calm
       read()
     }

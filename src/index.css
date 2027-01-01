@@ -11,13 +11,13 @@
   --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
 }
 
-/* Text beside the scene. Otherwise the scene sits on top and the text below it. Same rule as WIDE in journey/journey.ts. */
+/* Pinned text over the scene. Otherwise the text scrolls over it. Same rule as WIDE in journey/journey.ts. */
 @custom-variant wide {
-  @media (min-width: 64rem), ((min-width: 40rem) and (min-aspect-ratio: 7/5)) { @slot; }
+  @media (min-width: 64rem) and (min-height: 32.01rem), (min-width: 40rem) and (min-aspect-ratio: 7/5) and (min-height: 32.01rem) { @slot; }
 }
 
 @layer base {
-  :root { --scene: 46svh; }
+  :root { --open: 46lvh; }
   html { background: var(--color-paper); }
   body { color: var(--color-ink); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.55; -webkit-font-smoothing: antialiased; }
   h1, h2 { font-family: var(--font-display); line-height: 1.06; letter-spacing: -0.02em; text-wrap: balance; }
@@ -28,9 +28,9 @@
 
 @utility link { text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 0.3em; text-decoration-thickness: 1.5px; &:hover { color: var(--color-accent); } }
 
-.scene { position: fixed; inset: 0 0 auto; height: var(--scene); z-index: 10; overflow: hidden; background: var(--color-paper); border-bottom: 1px solid var(--color-line); }
-.journey { position: relative; padding-top: var(--scene); }
-.moment { display: flex; flex-direction: column; justify-content: center; min-height: 54svh; padding: 2.5rem 1.25rem; max-width: 40rem; margin-inline: auto; }
+.scene { position: fixed; inset: 0 0 auto; height: 100lvh; z-index: 0; overflow: hidden; background: var(--color-paper); }
+.journey { position: relative; z-index: 10; pointer-events: none; }
+.journey .text { pointer-events: auto; }
 .quiet { color: var(--color-soft); }
 .rule { border-color: var(--color-line); }
 .points { display: grid; gap: 1rem; margin-top: 1.5rem; }
@@ -51,11 +51,19 @@
 .note { position: absolute; left: 0; top: 0; white-space: nowrap; border-radius: 4px; padding: 0.1rem 0.5rem; font-size: 0.8125rem; font-weight: 600; opacity: 0; transition: opacity 200ms; }
 
 
-@media (min-width: 64rem), ((min-width: 40rem) and (min-aspect-ratio: 7/5)) {
-  .scene { height: 100%; z-index: 0; border: 0; }
-  .journey { z-index: 10; padding-top: 0; pointer-events: none; }
-  .journey .text { pointer-events: auto; }
-  .moment { min-height: 100svh; max-width: none; padding: 0; margin: 0 0 24svh; justify-content: flex-start; }
+/* phones and upright tablets: the scene fills the screen and each text scrolls up over its model */
+@media (not ((min-width: 64rem) and (min-height: 32.01rem))) and (not ((min-width: 40rem) and (min-aspect-ratio: 7/5) and (min-height: 32.01rem))) {
+  .journey { padding-top: 4rem; }
+  .text { padding: 3rem max(1.25rem, calc(50vw - 20rem)); }
+  .pinned { padding-top: 0; }
+  .pinned .moment { padding-top: var(--open); }
+  .pinned #contact { min-height: 100svh; }
+  .pinned .text { background: linear-gradient(transparent, rgb(14 21 37 / 0.7) 3.5rem, rgb(14 21 37 / 0.7) calc(100% - 3.5rem), transparent); }
+}
+
+@media (min-width: 64rem) and (min-height: 32.01rem), (min-width: 40rem) and (min-aspect-ratio: 7/5) and (min-height: 32.01rem) {
+  .scene { height: 100%; }
+  .moment { display: flex; flex-direction: column; min-height: 100svh; margin: 0 0 24svh; justify-content: flex-start; }
   #contact { margin-bottom: 0; }
 
   /* about, skills, contact: text across the top, scene below it */
@@ -98,18 +106,20 @@
 }
 @media (prefers-reduced-motion: reduce) { .pinned .text, .pinned .moment[data-on] .text { transition: none; } }
 
-/* a phone held sideways */
-@media (min-width: 40rem) and (min-aspect-ratio: 7/5) and (max-height: 32rem) {
-  html { font-size: 11px; }
-  .top .text, .center .text, .deck .lead { padding-top: 5.5rem; }
-  .hero .lead { padding-top: 4.5rem; }
-  .logos, ul.cards { margin-bottom: 0.8rem; padding-block: 0.6rem; }
-  .card { padding: 0.6rem; }
-  .work .text, .own .text { padding-block: 1.2rem; }
+/* narrow phones: both buttons on one line where they fit */
+@media (max-width: 30rem) { .button { padding-inline: 1rem; font-size: 1rem; } }
+
+/* low or narrow windows: smaller words leave room for the scene */
+@media (min-width: 40rem) and (min-aspect-ratio: 7/5) and (min-height: 32.01rem) and (max-height: 42rem), (min-width: 40rem) and (max-width: 64rem) and (min-aspect-ratio: 7/5) and (min-height: 32.01rem) { html { font-size: 14px; } }
+
+/* a phone held sideways: the text runs down the left, over the floor; the models stand on the right. Same rule as SIDE in journey/journey.ts. */
+@media (max-height: 32rem) and (min-aspect-ratio: 7/5) {
+  .pinned .moment { padding-top: 4rem; padding-bottom: 34svh; min-height: 100svh; }
+  .pinned .text { width: 54%; padding: 1.25rem 1.5rem 1.5rem; background: linear-gradient(90deg, rgb(14 21 37 / 0.7) 75%, transparent); }
 }
 
 /* short, wide screens: the hero has to fit in one view */
-@media (min-width: 40rem) and (min-aspect-ratio: 7/5) and (max-height: 46rem) {
+@media (min-width: 40rem) and (min-aspect-ratio: 7/5) and (min-height: 32.01rem) and (max-height: 46rem) {
   .hero h1 { font-size: min(4.4vw, 9svh); }
   .hero .lead { padding-top: 4.4rem; padding-bottom: 0.5rem; }
   .hero .lead > * { margin-top: 0.5rem; }
